@@ -106,7 +106,7 @@
     if (!far()) { return; } const lat = LAT(cy), lon = LON(cx), me = home = [cx, cy, 350]; ring = null; title = 'Este lugar'; where = ''; label();
     try { const a = await ask('reverseGeocode', { lon: lon.toFixed(6), lat: lat.toFixed(6) }), t = a && a.muniCode && (await names()).find(x => x.id === a.muniCode); if (me !== home || !t || Math.hypot((a.lng - lon) * Math.cos(lat * Math.PI / 180), a.lat - lat) * 111320 > 1500) { return; } if (t.id !== town[0]) { town = row(t); hint(); head(); } title = town[1]; where = 'Cerca de ' + street(a, town); label(); history.replaceState(null, '', ROOT + town[4] + '/' + mark()); } catch (e) { /* it stays without a name */ }
   }
-  const head = () => { document.querySelector('h1').textContent = town[0] === P0[0] ? H1 : 'Tu calle hace 70 años'; };
+  const head = () => { document.querySelector('h1').textContent = town[0] === P0[0] ? H1 : 'Tu calle hace 70 años'; for (const i of ['own', 'what']) { if ($(i)) { $(i).hidden = town[0] !== P0[0]; } } };
   const label = () => { $('name').replaceChildren(el('b', { textContent: title }), where && el('span', { textContent: where })); };
   function go(n, lat, lon, zz, sub, isRing, push) {
     cancelAnimationFrame(anim); const x = X(lon), y = Y(lat), dist = Math.hypot(x - cx, y - cy) * 256 * 2 ** z; if (push) { told(LINE); head(); } title = n; where = sub; ring = isRing ? [x, y] : null; label(); home = [x, y, isRing ? 350 : 2500]; zz = lim(zz, ZMIN, ZMAX);
@@ -176,13 +176,14 @@
   const BOOKS = [{ from: '2027-01-03', id: '', name: 'La casa de los abuelos', what: 'Libro para escribir cómo era', how: 'abuelos' }, { from: '2026-12-28', id: 'B0HXZ972R8', name: 'Atlas de los pueblos sumergidos', what: 'Libro', how: 'agua' }];
   function book() { const b = BOOKS.find(b => b.id && Date.now() >= Date.parse(b.from + 'T00:00+01:00')); if (!b || gone || !$('book').hidden) { return; } $('book').append(el('a', { href: `https://www.amazon.es/dp/${b.id}`, target: '_blank', rel: 'noopener', textContent: `${b.what}: ${b.name}`, onclick: () => tell('book', b.how) })); $('book').hidden = false; new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); tell('shelf'); } }, { threshold: .5 }).observe($('book')); }
 
+  if ($('own')) { const calmly = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; $('what').onclick = () => $('own').scrollIntoView({ behavior: calmly }); $('own').onclick = e => { if (e.target.closest('#places a')) { scrollTo({ top: 0, behavior: calmly }); } }; }
   $('from').onclick = () => $('facts').showModal(); $('facts').onclick = e => { if (e.target === $('facts') || e.target.tagName === 'BUTTON') { $('facts').close(); } };
   function size() { vw = V.clientWidth; vh = V.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); M.width = vw * dpr; M.height = vh * dpr; draw(); }
   function fromAddress() {   // the place in the address, or the town of the page
     const m = /^#(-?\d+\.?\d*),(-?\d+\.?\d*),(\d+\.?\d*)(?:,(.*))?$/.exec(location.hash); let t = ''; try { t = m && m[4] ? clean(decodeURIComponent(m[4]).replace(/_/g, ' ')) : ''; } catch (e) { t = ''; }
     if (m && +m[1] > 27 && +m[1] < 44.2 && +m[2] > -18.5 && +m[2] < 4.7) { go(t || town[1], +m[1], +m[2], +m[3], t ? town[1] : town[5], !!t, false); if (!t) { const d = Math.hypot((+m[2] - town[2]) * Math.cos(+m[1] * Math.PI / 180), +m[1] - town[3]) * 111320; home = d > 2500 ? [2, 2, 1] : [X(town[2]), Y(town[3]), 2500]; if (d > 2500) { naming(); } } } else { go(town[1], town[3], town[2], across(town[6], town[3]), town[5], false, false); }
   }
-  addEventListener('resize', size); addEventListener('popstate', async () => { const s = decodeURIComponent(location.pathname.slice(ROOT.length)).replace(/\/$/, ''); if (s !== town[4]) { if (s === P0[4] || !s) { town = P0; } else { try { const t = (await names()).find(t => t.slug === s); if (t) { town = row(t); } } catch (e) { /* the one that was */ } } hint(); } fromAddress(); });
+  addEventListener('resize', size); addEventListener('popstate', async () => { const s = decodeURIComponent(location.pathname.slice(ROOT.length)).replace(/\/$/, ''); if (s !== town[4]) { if (s === P0[4] || !s) { town = P0; } else { try { const t = (await names()).find(t => t.slug === s); if (t) { town = row(t); } } catch (e) { /* the one that was */ } } hint(); head(); } fromAddress(); });
   size(); hint(); fromAddress(); if (location.search) { history.replaceState(null, '', location.pathname + location.hash); } tell('open'); if (document.fonts) { document.fonts.load('800 20px Archivo'); }
   window.page = { get state() { return { cx, cy, z, bar, lat: LAT(cy), lon: LON(cx), town, title, where, ring: ring && [LON(ring[0]), LAT(ring[1])], said, opened, sent: [...once] }; }, picture, link, go, tiles: T };
 })();

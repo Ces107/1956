@@ -1,0 +1,656 @@
+{
+"24130": {
+"say": [
+"En la foto antigua está el viejo Riaño, junto al río Esla. Las máquinas lo derribaron en julio de 1987 y el embalse se empezó a llenar el 31 de diciembre de ese año.",
+"El Riaño de hoy se construyó en alto, junto al agua. Las iglesias de La Puerta y de Pedrosa del Rey se desmontaron piedra a piedra y se subieron desde el valle."
+],
+"go": [
+[
+"Viejo Riaño",
+42.97314,
+-5.01688
+],
+[
+"Pedrosa del Rey",
+42.9672,
+-4.969
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/riano/"
+},
+"24025": {
+"say": [
+"Compara la parte baja del pueblo: en 1956-57 está llena de casas y hoy es casi toda prado y orilla. Se derribó en 1987 por el embalse de Riaño.",
+"La parte alta quedó por encima del agua, con el palacio de los Gómez de Caso y la iglesia de San Salvador. Éscaro, el pueblo vecino, desapareció entero."
+],
+"go": [
+[
+"Parte baja de Burón",
+43.02303,
+-5.04789
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/buron/"
+},
+"24060": {
+"say": [
+"En este municipio estaba Huelde, junto al río Esla. Lo destruyeron con voladuras en el verano de 1987, antes de que el embalse de Riaño cubriera el valle.",
+"De Huelde habían salido dos obispos: Fernández Valbuena, nacido en 1847, y Doroteo Fernández, nacido en 1913."
+],
+"go": [
+[
+"Valle de Huelde",
+42.94197,
+-5.07367
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/huelde/"
+},
+"24021": {
+"say": [
+"Al norte de Boñar, en la foto antigua, está Vegamián con sus huertas y sus caminos. El embalse del Porma lo cubrió: el agua llegó al pueblo el 28 de diciembre de 1967.",
+"Allí nació en 1955, poco antes de esta foto, el escritor Julio Llamazares."
+],
+"go": [
+[
+"Vegamián",
+42.94397,
+-5.27479
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/vegamian/"
+},
+"24164": {
+"say": [
+"Cuando se hizo la foto antigua, el embalse de Barrios de Luna ya había cubierto Láncara de Luna: las dos fotos enseñan el mismo lago. Sus compuertas se cerraron por primera vez en junio de 1951.",
+"Sena de Luna es la capital del municipio desde que Láncara se quedó sin vecinos. De aquel pueblo sigue en pie la iglesia de San Martín, en un alto."
+],
+"go": [
+[
+"Lugar de Láncara",
+42.90992,
+-5.92629
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/lancara-de-luna/"
+},
+"24012": {
+"say": [
+"En la foto antigua el embalse ya está aquí. Se inauguró en septiembre de 1956. Bajo el agua que se ve en las dos fotos están Miñera, Casasola, Cosera y San Pedro de Luna.",
+"Casi todas las iglesias del valle seguían en pie cuando subió el agua. Por eso asoman muros en los años secos, como en el otoño de 2017."
+],
+"go": [
+[
+"Lugar de Miñera",
+42.8812,
+-5.86864
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/minera/"
+},
+"24123": {
+"say": [
+"En la foto antigua ya está el embalse de Villameca. En su orilla estuvo Oliegos: a finales de noviembre de 1945, casi cuarenta familias se fueron en tren con sus muebles y sus animales.",
+"Las llevaron a Foncastín, en Valladolid, donde al principio vivieron en cuadras. Las campanas de Oliegos siguen en la iglesia de allí."
+],
+"go": [
+[
+"Embalse de Villameca",
+42.6605,
+-6.079
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/oliegos/"
+},
+"24115": {
+"say": [
+"Al norte de la ciudad, la foto antigua enseña Bárcena del Río y sus tierras un año o dos antes del embalse. El pueblo se vació en 1958 y quedó bajo el agua.",
+"Muchas familias de Bárcena y de Posada del Río pasaron a dos poblados nuevos, los que hoy se llaman Bárcena del Bierzo y Posada del Bierzo."
+],
+"go": [
+[
+"Bárcena del Río",
+42.58892,
+-6.55829
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/barcena-del-rio/"
+},
+"49264": {
+"say": [
+"En este municipio estaba Argusino, conocido en la comarca por sus huertas. En la foto antigua se ven sus casas y las tierras cercadas de alrededor; en la de hoy hay agua.",
+"Sus antiguos vecinos señalan el 17 de septiembre de 1967 como el día en que se perdió el pueblo, por el embalse de Almendra. Nadie les construyó un pueblo nuevo."
+],
+"go": [
+[
+"Argusino",
+41.2756,
+-6.2658
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/argusino/"
+},
+"34004": {
+"say": [
+"Al oeste de Aguilar, en la foto antigua, está Cenera de Zalima entera, a pocos años de desaparecer bajo el embalse de Aguilar.",
+"La portada románica de su iglesia se desmontó antes de que subiera el agua. Hoy es la entrada de una de las salas del castillo de Monzón de Campos."
+],
+"go": [
+[
+"Cenera de Zalima",
+42.81592,
+-4.32078
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/cenera-de-zalima/"
+},
+"39065": {
+"say": [
+"El embalse del Ebro ya estaba lleno cuando se hizo la foto antigua: sus compuertas se cerraron el 31 de marzo de 1947. Debajo quedaron Medianedo, La Magdalena y Quintanilla de Valdearroyo.",
+"El pueblo de Las Rozas perdió casi todas sus casas, pero sigue habitado. A los pueblos de las dos orillas les prometieron un puente; se construyó, se hundió y no se ha vuelto a levantar."
+],
+"go": [
+[
+"Lugar de Medianedo",
+42.98137,
+-4.0505
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/medianedo/"
+},
+"40115": {
+"say": [
+"En la foto antigua el embalse ya cubre Linares del Arroyo, que tenía 530 habitantes en el censo de 1950. El pantano se inauguró en 1951.",
+"A sus vecinos los llevaron a un pueblo nuevo de la provincia de Burgos, Linares de la Vid. Con el agua baja aparecen los restos de la iglesia de San Juan Bautista."
+],
+"go": [
+[
+"Lugar de Linares",
+41.5245,
+-3.5572
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/linares-del-arroyo/"
+},
+"42215": {
+"say": [
+"En las dos fotos se ve el embalse de la Cuerda del Pozo, inaugurado en 1941. Cubre las casas de La Muedra, un pueblo de 330 habitantes en 1930.",
+"La torre de su iglesia sigue en pie dentro del agua. El cementerio nuevo está en la orilla, en alto: lo pagaron en parte vecinos que habían emigrado a Argentina."
+],
+"go": [
+[
+"Lugar de La Muedra",
+41.87792,
+-2.72469
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/la-muedra/"
+},
+"26093": {
+"say": [
+"La foto antigua enseña el pueblo viejo, donde se juntan los ríos. El embalse lo cubrió entre 1959 y 1960, y la Mansilla de hoy es otra, construida cerca.",
+"De niña, la escritora Ana María Matute pasaba los veranos en el pueblo viejo, en casa de sus abuelos. Quedó a salvo la ermita de Santa Catalina."
+],
+"go": [
+[
+"Vieja Mansilla",
+42.14918,
+-2.95458
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/mansilla-de-la-sierra/"
+},
+"26091": {
+"say": [
+"En la foto antigua, donde se juntan dos barrancos, está la aldea de Pajares, con sus prados cercados de piedra. Hoy hay un embalse.",
+"Los vecinos se despidieron de ella el 18 de marzo de 1990 y se derribó antes de que llegara el agua. La mayoría se instaló en Lumbreras."
+],
+"go": [
+[
+"Pajares",
+42.08451,
+-2.60191
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/pajares/"
+},
+"01021": {
+"say": [
+"Al norte del municipio, la foto antigua enseña Orenín rodeado de tierras de labor, justo antes de que se llenara el embalse de Ullíbarri-Gamboa, en 1957 y 1958. Hoy ese mismo lugar es una isla.",
+"Orenín se quedó sin vecinos, igual que las aldeas cercanas de Azúa y Garayo. Entre los restos de sus casas viven ahora cigüeñas y garzas."
+],
+"go": [
+[
+"Orenín",
+42.89998,
+-2.54819
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/orenin/"
+},
+"01008": {
+"say": [
+"En la foto antigua están los campos de Mendizábal y de Landa junto al río Zadorra. El embalse de Ullíbarri-Gamboa los cubrió entre 1957 y 1958.",
+"Mendizábal desapareció entero. La colina donde estaba la antigua Landa es hoy la isla de Zuaza, y la Landa actual está en la orilla norte."
+],
+"go": [
+[
+"Valle de Mendizábal",
+42.93,
+-2.58361
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/mendizabal/"
+},
+"31028": {
+"say": [
+"En la foto antigua está Artozqui, en la curva del río Irati, con su puente. En septiembre de 2003 todavía vivían allí seis familias, que tuvieron que marcharse.",
+"Las casas se derribaron poco después y el embalse de Itoiz cubrió el lugar. En la foto de hoy no queda nada en pie."
+],
+"go": [
+[
+"Artozqui",
+42.85376,
+-1.33484
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/artozqui/"
+},
+"50245": {
+"say": [
+"En este municipio está Tiermas, un pueblo en lo alto de un cerro que tenía abajo, junto al río Aragón, unos baños de agua caliente. En la foto antigua todavía se ven sus tierras de cultivo.",
+"El embalse de Yesa cubrió los baños y el llano en 1959, y el pueblo se vació. El Ayuntamiento de Sigüés lo compró en 1982."
+],
+"go": [
+[
+"Tiermas",
+42.6156,
+-1.1161
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/tiermas/"
+},
+"22204": {
+"say": [
+"Busca Lanuza en la foto antigua: es un pueblo entre prados, sin lago. En 1978 el embalse ya había dejado el pueblo sin vecinos, aunque el agua solo llegó a las casas más bajas.",
+"En los años noventa los antiguos dueños recuperaron las casas y empezaron a reconstruirlas. En la foto de hoy el pueblo está otra vez en pie, junto a la orilla."
+],
+"go": [
+[
+"Lanuza",
+42.75576,
+-0.31551
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/lanuza/"
+},
+"22109": {
+"say": [
+"Jánovas, en este municipio, se vació por un embalse que nunca se hizo. En la foto antigua está entero; después, cada vez que se iba una familia, la empresa que iba a hacer la presa volaba su casa con dinamita.",
+"El proyecto se rechazó en 2001. Desde 2008 las familias van recuperando sus propiedades, y ya se han reconstruido varias casas."
+],
+"go": [
+[
+"Jánovas",
+42.465,
+-0.00397
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/janovas/"
+},
+"22113": {
+"say": [
+"En la foto antigua están las casas de Mediano junto al río Cinca. El 29 de abril de 1969 se cerraron las compuertas de la presa cuando todavía vivía gente en el pueblo.",
+"Los vecinos cuentan que nadie les avisó. La torre de la iglesia, del siglo XVI, asoma sobre el embalse buena parte del año."
+],
+"go": [
+[
+"Mediano",
+42.32104,
+0.20368
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/mediano/"
+},
+"22117": {
+"say": [
+"Al sur de Graus, el agua ya está en las dos fotos. Cubre Barasona, un pueblo con ayuntamiento propio que desapareció con la presa, terminada en 1932.",
+"Sus descendientes se siguen reuniendo: desde 1972 celebran San Sebastián el primer domingo de marzo, con torta, vino y judías para todos."
+],
+"go": [
+[
+"Lugar de Barasona",
+42.14709,
+0.33079
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/barasona/"
+},
+"50165": {
+"say": [
+"En la foto antigua está la vieja Mequinenza, junto al Ebro, con sus calles y sus casas todavía en pie. Por el río bajaba en barcazas el lignito de sus minas.",
+"Con el embalse de Ribarroja, a finales de los años sesenta, las casas se fueron derribando y las familias pasaron al pueblo nuevo, junto al Segre. En la foto de hoy se reconocen las calles vacías."
+],
+"go": [
+[
+"Vieja Mequinenza",
+41.36264,
+0.29641
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/mequinenza/"
+},
+"50105": {
+"say": [
+"El pueblo viejo de Fayón estaba en la orilla del Ebro. El agua entró en sus calles en noviembre de 1967, cuando todavía quedaban familias; las últimas salieron el día 20.",
+"El Fayón de hoy se construyó en otro sitio. La torre de la iglesia vieja sigue asomando en el embalse."
+],
+"go": [
+[
+"Viejo Fayón",
+41.24524,
+0.35456
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/fayon/"
+},
+"25222": {
+"say": [
+"En la foto antigua está la vieja Tiurana, entre huertas, junto al río Segre. Sus últimos vecinos se marcharon en 1999 y las casas se derribaron; hoy la cubre el embalse de Rialb.",
+"Un grupo de familias levantó otro pueblo a unos tres kilómetros. Allí están la fachada de la iglesia y los porches de la calle Mayor, desmontados antes de que llegara el agua."
+],
+"go": [
+[
+"Vieja Tiurana",
+41.96888,
+1.24015
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/tiurana/"
+},
+"08303": {
+"say": [
+"La foto antigua enseña el valle de Sant Romà de Sau antes del embalse: campos, casas sueltas y el río Ter. El embalse empezó a llenarse en 1963.",
+"El campanario románico quedó dentro del agua y sirve en Cataluña para medir la sequía. Cuanto más se ve de la iglesia, menos agua hay."
+],
+"go": [
+[
+"Sant Romà de Sau",
+41.97312,
+2.39317
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/sant-roma-de-sau/"
+},
+"17194": {
+"say": [
+"En la foto antigua el Ter corre por un valle estrecho. Ahí estaba el pueblo de Susqueda, cubierto por el embalse entre 1967 y 1968.",
+"El municipio siguió existiendo sin su pueblo: pasó de 395 habitantes en 1960 a 199 en 1970, y su capital está hoy en Sant Martí Sacalm, en la montaña."
+],
+"go": [
+[
+"Valle de Susqueda",
+41.97694,
+2.50574
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/susqueda/"
+},
+"08268": {
+"say": [
+"En este valle del Llobregat estaba Sant Salvador de la Vedella, un pueblo obrero de fábrica textil y minas. El embalse de la Baells, inaugurado el 17 de febrero de 1976, lo cubrió.",
+"Los vecinos pidieron marcharse juntos y de ahí salió Sant Jordi de Cercs, donde se instaló buena parte de ellos."
+],
+"go": [
+[
+"Sant Salvador de la Vedella",
+42.16614,
+1.86218
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/sant-salvador-de-la-vedella/"
+},
+"44071": {
+"say": [
+"Santolea, en este municipio, estaba en un alto y sus casas nunca se inundaron. En la foto antigua se ven el pueblo entero y, debajo, el embalse que en 1932 había cubierto sus huertas.",
+"Los últimos vecinos salieron en 1970 y a partir de 1972 se demolieron las casas. Busca las ruinas en la foto de hoy."
+],
+"go": [
+[
+"Santolea",
+40.7455,
+-0.35573
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/santolea/"
+},
+"46050": {
+"say": [
+"En las dos fotos el embalse cubre el viejo Benagéber, que se quedó bajo el agua hacia 1950. El pueblo de hoy es otro, construido más arriba, en la sierra.",
+"No fue el único pueblo nuevo: otros vecinos bajaron hacia Valencia y fundaron San Isidro de Benagéber, en Moncada, y San Antonio de Benagéber, que es municipio propio desde 1997."
+],
+"go": [
+[
+"Viejo Benagéber",
+39.73751,
+-1.09935
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/benageber/"
+},
+"46148": {
+"say": [
+"Loriguilla se mudó de la sierra al llano en febrero de 1968. En la foto antigua, el lugar del pueblo de hoy todavía es campo, y el pueblo de entonces está a 37 kilómetros en línea recta, junto al Turia.",
+"El embalse solo alcanzó la parte baja del pueblo viejo. Arriba quedan la iglesia de San Juan Bautista y las antiguas escuelas."
+],
+"go": [
+[
+"Vieja Loriguilla",
+39.6828,
+-0.93026
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/loriguilla/"
+},
+"46246": {
+"say": [
+"En la foto antigua está el viejo Tous, a la orilla del Júcar. En 1970 el pueblo entero se mudó de la orilla al lugar donde está hoy.",
+"La presa que lo obligó a irse se rompió el 20 de octubre de 1982, después de unas lluvias extraordinarias. La de ahora es otra, más alta, terminada en los años noventa."
+],
+"go": [
+[
+"Viejo Tous",
+39.15525,
+-0.66028
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/tous/"
+},
+"16142": {
+"say": [
+"Cerca de aquí, bajo el agua que se ve en las dos fotos, está Gascas de Alarcón, que vivía de sus huertas y tenía 531 habitantes en 1940. El embalse lo cubrió hacia 1950.",
+"Muchos de sus vecinos se vinieron a Olmedilla, que se quedó con las tierras de Gascas que no se inundaron. Cada agosto se reúnen junto a un monolito en la orilla."
+],
+"go": [
+[
+"Lugar de Gascas",
+39.60312,
+-2.14617
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/gascas-de-alarcon/"
+},
+"19245": {
+"say": [
+"El embalse de Buendía se estaba llenando cuando se hizo la foto antigua. En ella todavía sobresalen del agua las paredes de La Isabela, un pueblo que mandó construir Fernando VII junto a unos baños.",
+"Más al oeste, el agua llega a las primeras casas de Santa María de Poyos, ya sin vecinos. Sus 110 familias se repartieron por pueblos nuevos de Valladolid, Cuenca, Burgos y Palencia."
+],
+"go": [
+[
+"La Isabela",
+40.4296,
+-2.6872
+],
+[
+"Santa María de Poyos",
+40.43239,
+-2.74793
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/la-isabela/"
+},
+"19257": {
+"say": [
+"En este municipio, la foto antigua enseña El Atance, un pueblo a orillas del río Salado. Cuando empezaron las obras de la presa, en la segunda mitad de los años noventa, solo quedaba un matrimonio.",
+"Su iglesia se desmontó y se volvió a levantar en la ciudad de Guadalajara. Las fuentes del pueblo están en Sigüenza."
+],
+"go": [
+[
+"El Atance",
+41.08601,
+-2.77346
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/el-atance/"
+},
+"19269": {
+"say": [
+"Al noroeste de La Toba, la foto antigua enseña Alcorlo, junto al río Bornova. La Guardia Civil desalojó a los últimos vecinos el 28 de enero de 1982 y las casas empezaron a caer ese mismo día.",
+"Hoy hay un embalse. Las piedras de la iglesia forman parte de una parroquia de Azuqueca de Henares."
+],
+"go": [
+[
+"Alcorlo",
+41.02,
+-3.02383
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/alcorlo/"
+},
+"19060": {
+"say": [
+"Al sur del municipio está el embalse de El Vado, inaugurado en 1954. En la foto antigua el agua ya ha subido y todavía se distinguen las casas y las cercas de El Vado junto a la orilla.",
+"El Arcipreste de Hita nombró este lugar en el «Libro de buen amor». Hoy queda la ruina de la iglesia, en un alto."
+],
+"go": [
+[
+"El Vado",
+41.02636,
+-3.305
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/el-vado/"
+},
+"10030": {
+"say": [
+"Al este de Bohonal, en la foto antigua, está Talavera la Vieja, a orillas del Tajo, en el lugar de la ciudad romana de Augustóbriga. El embalse de Valdecañas la inundó en 1963.",
+"Tenía 1.853 habitantes en el censo de 1960. Las columnas de uno de sus templos romanos se desmontaron y están hoy en Bohonal de Ibor, junto al agua."
+],
+"go": [
+[
+"Talavera la Vieja",
+39.80432,
+-5.407
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/talavera-la-vieja/"
+},
+"10216": {
+"say": [
+"Cerca de aquí está Granadilla, una villa con muralla y castillo. En la foto antigua está rodeada de campos; en la de hoy es casi una isla en el embalse de Gabriel y Galán.",
+"El agua nunca entró en ella, pero cubrió sus tierras y las últimas familias se fueron a mediados de los años sesenta. En 1950 tenía 1.126 habitantes."
+],
+"go": [
+[
+"Granadilla",
+40.268,
+-6.10632
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/granadilla/"
+},
+"29032": {
+"say": [
+"Al sur de Campillos, la foto antigua enseña Peñarrubia, que tenía 1.832 habitantes en el censo de 1970. Poco después se vació y se derribó por el embalse del Guadalteba.",
+"Un centenar de familias se fue a Málaga, a la barriada de Santa Rosalía, y muchas otras vinieron a Campillos. En las épocas de sequía asoman restos de la iglesia."
+],
+"go": [
+[
+"Peñarrubia",
+36.96216,
+-4.84081
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/penarrubia/"
+},
+"18094": {
+"say": [
+"En la foto antigua, valle abajo, está Canales, por donde pasaba el tranvía que subía de Granada a la sierra. El embalse lo cubrió a finales de los años ochenta.",
+"Antiguos vecinos formaron una cooperativa y levantaron un nuevo Canales en la ladera, por encima del agua."
+],
+"go": [
+[
+"Viejo Canales",
+37.156,
+-3.468
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/canales/"
+},
+"27049": {
+"say": [
+"La foto antigua enseña el viejo Portomarín a los dos lados del Miño, con su puente. Donde hoy está el pueblo, en lo alto, entonces solo había campos.",
+"El embalse de Belesar subió entre 1962 y 1963. La iglesia de San Nicolás se desmontó con las piedras numeradas y se volvió a montar arriba."
+],
+"go": [
+[
+"Viejo Portomarín",
+42.80349,
+-7.61865
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/portomarin/"
+},
+"32083": {
+"say": [
+"Al norte del municipio, la foto antigua enseña Alberguería un año o dos antes de vaciarse. En 1958 sus 536 vecinos tuvieron que marcharse y el embalse de Prada cubrió las casas y el cementerio.",
+"Muchos emigraron a Argentina. La iglesia se desmontó y se volvió a levantar en A Veiga de Cascallá, en Rubiá."
+],
+"go": [
+[
+"Alberguería",
+42.3059,
+-7.0327
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/albergueria/"
+},
+"32042": {
+"say": [
+"En la foto antigua el río Limia pasa junto a la aldea de Aceredo. La cubrió el embalse portugués de Lindoso, que cerró sus compuertas el 8 de enero de 1992.",
+"Los vecinos protestaron contra la presa y llegaron a hacer una huelga de hambre. En el invierno de 2021 a 2022 el agua bajó tanto que se pudo volver a caminar entre las casas."
+],
+"go": [
+[
+"Aceredo",
+41.89608,
+-8.12645
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/aceredo/"
+},
+"33027": {
+"say": [
+"Cuando se hizo la foto antigua, el embalse ya había cubierto Salime, que fue la capital de este concejo. El agua empezó a subir en septiembre de 1953.",
+"El Ayuntamiento cuenta lo que se perdió en el valle: ocho puentes, cinco iglesias pequeñas, 13.800 frutales y 14.051 cepas de viña."
+],
+"go": [
+[
+"Lugar de Salime",
+43.21499,
+-6.8457
+]
+],
+"from": "https://cesio.es/pueblos-sumergidos/salime/"
+}
+}
