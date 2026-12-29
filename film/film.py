@@ -17,7 +17,8 @@ def soft(x): x=min(1,max(0,x)); return 2*x*x if x<.5 else 1-2*(1-x)**2
 def days(t,T): return 33-24*soft((t-.35)/(T[1][0]-.65))-3*soft((t-T[2][0]-.1)/1.5)
 def voice():
     import numpy as np,soundfile as sf,scipy.signal as sg,pyloudnorm; from kokoro_onnx import Kokoro; from scipy.ndimage import maximum_filter1d,gaussian_filter1d
-    M=os.environ["MODELS"]   # github.sh has asked for the editor's PASS before; R=48000; K=Kokoro(M+"/kokoro-v1.0.onnx",M+"/voices-v1.0.bin"); X=[]
+    M=os.environ["MODELS"]   # github.sh has asked for the editor's PASS before
+    R=48000; K=Kokoro(M+"/kokoro-v1.0.onnx",M+"/voices-v1.0.bin"); X=[]
     for n,s in enumerate(SAY):
         p=K.tokenizer.phonemize(s,"es"); x,sr=K.create(p,voice="em_alex",speed=.98,lang="es",is_phonemes=True); x=sg.resample_poly(np.asarray(x,np.float32),R//sr,1); e=np.convolve(np.abs(x),np.ones(480)/480,"same"); i=np.where(e>.006)[0]; x=x[max(0,i[0]-900):i[-1]+2400]; k=480; x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k); X.append((x,p))
     del K
