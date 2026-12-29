@@ -75,7 +75,7 @@ def joined(L, circle, eps, least):
             c = np.rint(shapely.get_coordinates(q)).astype(int); out.append((q.length, nm, w, c.ravel().tolist()))
     return [[nm, w, c] for _, nm, w, c in sorted(out, key=lambda a: (-a[0], a[1]))]
 WAY = {'Type autoroutier': 7, 'Route à 2 chaussées': 7, 'Route à 1 chaussée': 5, 'Rond-point': 5, 'Bretelle': 5, 'Route empierrée': 2, 'Chemin': 2, 'Sentier': 2, 'Escalier': 2}
-def write(path, pid, name, cx, cy, r, sel, more=True):
+def write(path, pid, name, cx, cy, r, sel, more=True, places=()):
     lon, lat = TO.transform(cx, cy); lon, lat = round(lon, 6), round(lat, 6); k = 111320 * math.cos(math.radians(lat))
     def m(g): return shapely.transform(g, lambda a: (np.stack(TO.transform(a[:, 0], a[:, 1]), 1) - [lon, lat]) * [k, KY])
     g = m(C['g'][sel]); P = [outline(x) for x in g]; ok = [i for i, p in enumerate(P) if p]; sel = sel[ok]; g = g[ok]; P = [P[i] for i in ok]
@@ -89,12 +89,12 @@ def write(path, pid, name, cx, cy, r, sel, more=True):
     D = np.diff(np.concatenate(Q), axis=0, prepend=[[0, 0]]); N = len(P); head = dict(id=pid, name=name, lat=lat, lon=lon, r=int(round(r)), n=N)
     fl = np.where(H[sel] > 0, np.maximum(1, np.rint(H[sel] / 3.)), 1).clip(1, 60).astype(int); ref = [str(v)[8:].lstrip('0') for v in C['cleabs'][sel]]
     if more:
-        circle = shapely.buffer(shapely.points(cx, cy), r); i = rt.query(circle, 'intersects'); i = [v for v in i if (nn := str(Rr['nature'][v])) in WAY]
-        rg = m(Rr['g'][i]) if len(i) else []; cl = shapely.buffer(shapely.points(0, 0), r, quad_segs=12)
+        circle = shapely.buffer(shapely.points(cx, cy), r); wide = float(np.hypot(c[sel, 0] - cx, c[sel, 1] - cy).max()) + 60 if places is not None else r; land = shapely.simplify(shapely.union_all(shapely.buffer(shapely.points(c[sel][can[sel]] if can[sel].any() else c[sel]), 90., quad_segs=2), grid_size=1.), 4.); circle = shapely.union(circle, land); shapely.prepare(circle); i = rt.query(circle, 'intersects'); i = [v for v in i if (nn := str(Rr['nature'][v])) in WAY]
+        rg = m(Rr['g'][i]) if len(i) else []; cl = m(circle)
         head['streets'] = joined([(rn[v] if len(rn[v]) <= 40 else '', WAY[str(Rr['nature'][v])], x) for v, x in zip(i, rg)], cl, 1.2, 40)
         W = [x for x in m(Wp['g'][wpt.query(circle, 'intersects')])]; i = [v for v in wlt.query(circle, 'intersects') if str(Wl['persistance'][v]) == 'Permanent']; W += [shapely.buffer(shapely.simplify(x, 1.5), 1.8, quad_segs=1, cap_style='flat', join_style='mitre', mitre_limit=2.) for x in (m(Wl['g'][i]) if len(i) else [])]
         head['water'] = [['', np.rint(shapely.get_coordinates(shapely.get_exterior_ring(q))).astype(int).ravel().tolist()] for q in sorted((q for q in shapely.get_parts(shapely.simplify(shapely.intersection(shapely.union_all(np.array([shapely.make_valid(x) for x in W], object), grid_size=.05), cl), 1.5)) if q.geom_type == 'Polygon' and q.area > 250), key=lambda q: -q.area)] if W else []
-        mon = {}; marks = []; tr = shapely.STRtree(g); seen = set()
+        mon = {}; marks = [['v', nm, round((x - cx) * 1.), round((y - cy) * 1.), k_] for nm, x, y, k_ in places]; tr = shapely.STRtree(g); seen = set()
         for v in it.query(circle, 'intersects'):
             kd = KIND.get(str(I['nature'][v])); nm = txt(I['toponyme'][v:v + 1])[0]
             if not kd or not nm and kd != 'a' or (kd, nm) in seen: continue
@@ -141,21 +141,14 @@ for k in np.argsort(txt(M['code_insee'])):
     d = np.hypot(x - cx, y - cy)
     if (d <= r).sum() < 45: r = max(200., min(700., float(np.sort(d)[min(44, len(d) - 1)]) + 25))
     if (d <= r).sum() > NMAX: r = float(np.sort(d)[NMAX - 1])
-    size, sel = write(OUT / f'fr-{code}.bin', 'fr-' + code, name, cx, cy, max(200., r), s[d <= r]); inside[sel] = True; row = dict(id=code, name=name, pop=j.get('population'), of=len(s), homes_of=int(hm.sum()), n=len(sel), homes=int(can[sel].sum()), r=round(r), bytes=size, hamlets=[]); used = [(cx, cy, r)]
-    H0 = []
-    for v in zt.query(M['g'][k], 'intersects'):
-        if not zn[v] or 'habit' not in zk[v].lower() and zk[v] not in ('Quartier', 'Hameau'): continue
-        q = shapely.point_on_surface(Z['g'][v]); d = np.hypot(x - q.x, y - q.y)
-        if d.min() > 250: continue
-        near = lab == lab[d.argmin()]; near = near if near.sum() < 400 else d < 300; H0.append((int((near & hm).sum()), zn[v], near, q))
-    i = 0
-    for hh, nm, near, q in sorted(H0, key=lambda a: (-a[0], a[1])):
-        near = near & (np.hypot(x - q.x, y - q.y) < 450); left = near & ~inside[s]
-        if (left & hm).sum() < 5 or near.sum() < 6: continue
-        cx, cy = float(x[near].min() + x[near].max()) / 2, float(y[near].min() + y[near].max()) / 2; r = max(120., min(420., float(np.hypot(x[near] - cx, y[near] - cy).max()) + 35)); d = np.hypot(x - cx, y - cy); i += 1
-        nm = nm[0].upper() + nm[1:]; z, sel = write(OUT / f'fr-{code}-{i}.bin', f'fr-{code}-{i}', nm, cx, cy, r, s[d <= r]); inside[sel] = True; row['hamlets'].append([i, nm, len(sel), int(can[sel].sum()), z])
-    row['covered'] = round(float(inside[s][hm].mean()), 3) if hm.any() else 1; z, _ = write(None, 'x', name, float(np.median(x)), float(np.median(y)), 9000., s, more=False); row['whole_bytes'] = z; rows.append(row)
+    r = max(200., r); L = []; row = dict(id=code, name=name, pop=j.get('population'), of=len(s), homes=int(hm.sum()), r=round(r), circle_homes=int((hm & (d <= r)).sum()))
+    for v in zt.query(M['g'][k], 'intersects'):   # the hamlets: their names, how many houses each has within 200 m
+        if not zn[v] or 'habit' not in zk[v].lower() and zk[v] != 'Quartier': continue
+        q = shapely.point_on_surface(Z['g'][v]); e = np.hypot(x - q.x, y - q.y); near = hm & (e < 200)
+        if near.any(): L.append((zn[v][0].upper() + zn[v][1:], float(x[near].mean()), float(y[near].mean()), int(near.sum())))
+    row['hamlets'] = sorted(L, key=lambda a: -a[3]); keep_ = s if len(s) <= NMAX else s[np.argsort(d)[:NMAX]]; row['far'] = round(float(d.max()))
+    size, sel = write(OUT / f'fr-{code}.bin', 'fr-' + code, name, cx, cy, r, keep_, places=L); z, _ = write(None, 'x', name, cx, cy, r, keep_, more=False, places=None); inside[sel] = True; row.update(n=len(sel), bytes=size, bare=z); rows.append(row)
     if len(rows) % 40 == 0: say(len(rows), 'communes')
 R = [r for r in rows if r.get('bytes')]; md = lambda f: [round(statistics.mean(map(f, R))), round(statistics.median(map(f, R)))]
-S['result'] = dict(communes=len(R), files=len(R) + sum(len(r['hamlets']) for r in R), hamlets=sum(len(r['hamlets']) for r in R), MB=round(sum(r['bytes'] + sum(h[4] for h in r['hamlets']) for r in R) / 1e6, 2), homes_all=int(can.sum()), homes_in_a_file=round(float(inside[can].mean()), 4), main_bytes_mean_median=md(lambda r: r['bytes']), buildings_mean_median=md(lambda r: r['of']), whole_commune_MB=round(sum(r['whole_bytes'] for r in R) / 1e6, 2), whole_bytes_mean_median=md(lambda r: r['whole_bytes']), worst_covered=sorted((r['covered'], r['name']) for r in R)[:12], biggest=sorted(((r['bytes'], r['name'], r['n']) for r in R), reverse=True)[:5])
+S['result'] = dict(communes=len(R), MB=round(sum(r['bytes'] for r in R) / 1e6, 2), bare_MB=round(sum(r['bare'] for r in R) / 1e6, 2), homes_all=int(can.sum()), homes_in_a_file=round(float(inside[can].mean()), 4), homes_in_the_first_circle=round(sum(r['circle_homes'] for r in R) / sum(r['homes'] for r in R), 3), bytes_mean_median=md(lambda r: r['bytes']), buildings_mean_median=md(lambda r: r['of']), homes_mean_median=md(lambda r: r['homes']), hamlet_names=sum(len(r['hamlets']) for r in R), under_30=sum(r['bytes'] < 30000 for r in R), biggest=sorted(((r['bytes'], r['name'], r['n']) for r in R), reverse=True)[:6], farthest=max(r['far'] for r in R))
 json.dump(dict(S, rows=rows), open('stats.json', 'w', encoding='utf8'), ensure_ascii=False, indent=0, default=str); say(json.dumps({k: v for k, v in S.items()}, ensure_ascii=False, default=str, indent=1))
