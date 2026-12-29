@@ -1,0 +1,32 @@
+// node build.mjs <folder of the towns project (pack/, names.js)>: writes index.html, one folder for each town that the flight of 1956-57 photographed, sitemap.xml and tools/big.json (the biggest, for tools/pictures.py)
+import fs from 'fs'; import vm from 'vm';
+const from = process.argv[2] || '../pueblos', ctx = { console }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(fs.readFileSync(from + '/names.js', 'utf8'), ctx);
+const all = await ctx.TownNames.book(async f => JSON.parse(fs.readFileSync(`${from}/pack/${f}`, 'utf8'))).list(), NONE = ['35', '38', '51', '52'], L = all.filter(t => !NONE.includes(t.id.slice(0, 2)));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), HOME = 'https://cesio.es/1956/', wide = n => Math.max(480, Math.min(1700, Math.round(Math.sqrt(n || 400) * 26)));
+const V = Math.floor(Date.now() / 60000).toString(36);
+const page = (p, h1, title, desc, pic, root, slug) => `<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${HOME}${slug}"><meta name="theme-color" content="#12110f">
+<meta property="og:type" content="website"><meta property="og:url" content="${HOME}${slug}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${HOME}compartir/${pic}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${root}icon.svg"><link rel="preload" href="${root}archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://www.ign.es" crossorigin><link rel="stylesheet" href="${root}style.css?${V}"></head>
+<body data-root="/1956/" data-p="${esc(JSON.stringify(p))}">
+<header><h1>${esc(h1)}</h1><div id="ask"><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="hits" aria-label="Escribe tu pueblo o tu calle" placeholder="Escribe tu pueblo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><ul id="hits" role="listbox" aria-label="Resultados" hidden></ul></div></header>
+<main id="view"><canvas id="map" role="img" aria-label="El mismo lugar visto desde el aire: a la izquierda en 1956-57, a la derecha hoy"></canvas><span class="when" id="then">1956-57</span><span class="when" id="now">Hoy</span>
+<div id="bar" role="slider" tabindex="0" aria-label="Mover entre 1956-57 y hoy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i><svg viewBox="0 0 34 20" fill="none" stroke="#12110f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L4 10l7 7M23 3l7 7-7 7"/></svg></i></div>
+<div id="say" role="status" hidden><span></span><button id="retry" type="button" hidden>Probar otra vez</button></div><div id="more"><button id="in" type="button" aria-label="Acercar">+</button><button id="out" type="button" aria-label="Alejar">−</button></div>
+<a id="src" href="https://www.scne.es/" target="_blank" rel="noopener">AMS 1956-1957 y PNOA, CC BY 4.0 scne.es</a></main>
+<section id="under"><p id="name"><b>${esc(p[1])}</b><span>${esc(p[5])}</span></p><button id="send" type="button" disabled>Enviar a mi familia</button><p id="told" role="status">El enlace lleva este lugar, sin tu nombre.</p></section>
+<p id="book" hidden></p><footer><a href="https://cesio.es/">by Cesio</a><button id="from" type="button">De dónde salen las fotos</button></footer>
+<dialog id="facts"><p>La foto antigua es de un vuelo militar de Estados Unidos sobre España, hecho entre enero de 1956 y noviembre de 1957. No sabemos el día exacto de cada foto.</p><p>La foto de hoy es la última que ha publicado el Instituto Geográfico Nacional. Puede tener dos o tres años.</p><p>Las dos fotos, las calles y los números son del <a href="https://www.scne.es/" target="_blank" rel="noopener">Sistema Cartográfico Nacional</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Tu navegador se los pide al Instituto Geográfico Nacional.</p><p>A nosotros no nos llega qué lugar miras. Contamos cuántas personas entran, mueven la barra o envían la foto, y de qué provincia es el lugar.</p><button type="button">Cerrar</button></dialog>
+<script src="${root}page.js?${V}"></script></body></html>
+`;
+const big = L.filter(t => t.pop).sort((a, b) => b.pop - a.pop).slice(0, 300), has = new Set(big.map(t => t.slug).filter(s => fs.existsSync(`compartir/${s}.jpg`)));
+fs.writeFileSync('tools/big.json', JSON.stringify(big.map(t => [t.slug, t.name.split('|')[0], t.lon, t.lat, wide(t.n)])) + '\n');
+fs.writeFileSync('index.html', page(['', 'Benidorm', -.1262, 38.5392, '', 'Alicante', 1500], 'Tu calle hace 70 años', 'Tu calle hace 70 años, vista desde el aire', 'Escribe tu pueblo y tu calle: la foto de 1956-57 y la de hoy, una junto a otra.', '1956', '', ''));
+const seen = new Set(); for (const t of L) {
+  if (seen.has(t.slug) || !/^[a-z0-9-]+$/.test(t.slug) || ['compartir', 'tools'].includes(t.slug)) { throw new Error('address: ' + t.slug); } seen.add(t.slug); const n = t.name.split('|')[0]; fs.mkdirSync(t.slug, { recursive: true });
+  fs.writeFileSync(`${t.slug}/index.html`, page([t.id, n, t.lon, t.lat, t.slug, t.prov, wide(t.n)], `${n} hace 70 años`, `${n} hace 70 años, visto desde el aire`, `La foto de 1956-57 y la de hoy, una junto a otra. Busca tu calle en ${n}.`, has.has(t.slug) ? t.slug : '1956', '../', t.slug + '/'));
+}
+fs.writeFileSync('404.html', '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Esta página no existe</title><body style="background:#12110f;color:#efe9dc;font:20px/1.4 Arial;padding:24px"><p>Esta página no existe.</p><p><a style="color:#efe9dc" href="/1956/">Buscar tu calle en 1956-57</a></p>');
+fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...L.map(t => t.slug + '/')].map(s => `<url><loc>${HOME}${s}</loc></url>`).join('\n')}\n</urlset>\n`);
+console.log(L.length, 'towns', has.size, 'with their own picture', L[0]);
