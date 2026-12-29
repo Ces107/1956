@@ -68,7 +68,7 @@ def scene():
         if n>0: o=cv2.warpAffine(IM[k,"old"],M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); fr[:,:n]=o[:,:n]
         line(fr,x); return fr
     def line(fr,x,y0=0,y1=H,ky=1230):
-        a,b=max(0,round(x-5)),max(0,min(W,round(x+5))); fr[y0:y1,max(0,a-2):b+2]*=.55; fr[y0:y1,a:b]=PAPER; put(fr,THEN,x-5-THEN.shape[1],ky-230,min(1,max(0,(x-5-THEN.shape[1])/60))); put(fr,NOW,x+5,ky-230); put(fr,KNOB,x-75,ky-75)
+        a,b=max(0,round(x-5)),max(0,min(W,round(x+5))); fr[y0:y1,max(0,a-2):b+2]*=.55; fr[y0:y1,a:b]=PAPER; put(fr,THEN,x-5-THEN.shape[1],ky-230,min(1,max(0,(x-5-THEN.shape[1])/60))); put(fr,NOW,max(24,x+5),ky-230); put(fr,KNOB,x-75,ky-75)
     # ---- the end: the page itself, a village being written, and the address
     ASK=font(58,650,80); WR="Mi pueblo"; e0=font(84); e1=font(140)
     def end(t):
