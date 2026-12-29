@@ -1,0 +1,36 @@
+{
+ "id": "1956",
+ "what": "Vertical video of about 20 s for the page cesio.es/1956: the same place from the air in 1956-57 (black and white) and today (colour), with one vertical bar between the two. While the voice says each line the bar slides over and uncovers the old photograph. On the screen, beside the bar: «1956-57» and «Hoy»; at the bottom, the name of the place. The voice is calm.",
+ "beats": [
+  {
+   "picture": "Benidorm: left half fields in 1956-57, right half today's towers; the bar in the middle",
+   "say": "¿Qué había en tu calle hace setenta años?",
+   "screen": "¿Qué había en tu calle hace 70 años?"
+  },
+  {
+   "picture": "the bar slides over Benidorm: today's towers become fields and orchards; the old town by the beach stays",
+   "say": "En Benidorm, campos y huertos.",
+   "screen": "Benidorm"
+  },
+  {
+   "picture": "a district of tower blocks becomes empty fields",
+   "say": "En el Barrio del Pilar, en Madrid, campo.",
+   "screen": "Barrio del Pilar, Madrid"
+  },
+  {
+   "picture": "the terminal of an airport, with its planes, becomes ploughed strips",
+   "say": "En la terminal cuatro de Barajas, tierra labrada.",
+   "screen": "Terminal 4, aeropuerto de Barajas"
+  },
+  {
+   "picture": "a reservoir; the bar slides over it and a village with its streets appears where the water is",
+   "say": "Y donde está el pantano de Riaño, un pueblo.",
+   "screen": "Riaño, León"
+  },
+  {
+   "picture": "the page on a dark ground: a box where somebody writes a village, and the address, large",
+   "say": "Mira tu calle en esta web.",
+   "screen": "Escribe tu pueblo en cesio.es/1956"
+  }
+ ]
+}
