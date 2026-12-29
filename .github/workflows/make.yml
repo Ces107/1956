@@ -1,0 +1,22 @@
+name: communes-fr
+on: { push: { branches: [communes-fr] } }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { D: '12' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          sudo apt-get install -y -qq p7zip-full > /dev/null; pip install -q numpy shapely pyogrio pyproj; mkdir -p in x
+          N=$(for p in 1 2 3 4; do curl -s "https://data.geopf.fr/telechargement/resource/BDTOPO?zone=D0$D&page=$p&limit=20" | grep -o "BDTOPO_[^<\"]*GPKG[^<\"/]*D0${D}_20[0-9-]*"; done | sort -t_ -k7 | tail -1); echo "$N"
+          curl -sSfL --retry 3 -o x/b.7z "https://data.geopf.fr/telechargement/download/BDTOPO/$N/$N.7z"; 7z x -ox x/b.7z > /dev/null; rm x/b.7z; mv "$(find x -name '*.gpkg' | head -1)" in/bdtopo.gpkg; ls -la in
+          curl -sSfL -o in/bat.json.gz "https://cadastre.data.gouv.fr/data/etalab-cadastre/latest/geojson/departements/$D/cadastre-$D-batiments.json.gz"
+          curl -sSfL -o in/ban.csv.gz "https://adresse.data.gouv.fr/data/ban/adresses/latest/csv/adresses-$D.csv.gz"
+          curl -sSfL -o in/communes.json "https://geo.api.gouv.fr/departements/$D/communes?fields=nom,code,population,centre,mairie&format=json"
+      - run: set -o pipefail; python -u pack.py $D 2>&1 | tee log.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: communes, path: "log.txt\nstats.json\npack", retention-days: 14 }
