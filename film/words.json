@@ -1,0 +1,28 @@
+{
+ "id": "camino",
+ "lang": "es",
+ "speed": 0.98,
+ "what": "Vertical film of 15 to 20 s for the page cesio.es/camino/etapas-camino-frances/. On the screen: how many days one has (a figure that goes down), the map of northern Spain with the French Way, and a red point, where one starts, which slides along the way towards Santiago as the days go down. Then the page itself: each night's village on the profile of the land. Calm voice.",
+ "beats": [
+  {
+   "picture": "the figure of days goes from 33 down to 9 while the red point slides along the way across the north of Spain, from La Rioja to León",
+   "say": "¿Tienes nueve días para el Camino de Santiago?",
+   "screen": "9 días"
+  },
+  {
+   "picture": "the point stops; its name appears; the way from there to Santiago lights up with the nine days marked",
+   "say": "Andando seis horas al día, sales de aquí: Vega de Valcarce, en León.",
+   "screen": "Sales de Vega de Valcarce"
+  },
+  {
+   "picture": "the figure goes from 9 to 6 and the point slides on to Sarria",
+   "say": "¿Solo tienes seis días? Entonces sales de Sarria, en Lugo.",
+   "screen": "6 días. Sales de Sarria"
+  },
+  {
+   "picture": "the page on a phone: the list of the days with the village of each night goes down slowly",
+   "say": "Pon tus días en esta web y verás de dónde sales y dónde duermes cada noche.",
+   "screen": "Pon tus días y mira dónde dormir cada noche. cesio.es/etapas"
+  }
+ ]
+}

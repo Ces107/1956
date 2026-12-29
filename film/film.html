@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:O;src:url(../fonts/OldStandard-Bold.ttf);font-weight:700}@font-face{font-family:O;src:url(../fonts/OldStandard-Regular.ttf);font-weight:400}body{margin:0;background:#e4c98f}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../etapas/src/plan.js"></script><script>
+/* film.html : one picture for each moment. draw(t) is all; film.py gives the times of the voice, the route and the photograph of the page */
+const c = document.getElementById('c'), q = c.getContext('2d'), SAND = '#e4c98f', LAND = '#eedcaf', EDGE = '#b08f55', INK = '#17130d', RED = '#c22a16', TAN = '#c9a663', W = 1080, H = 1920;
+let R, LINE, OUT, SHOT, T, END, PL = {}, STOP = [];
+const s5 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (6 * x - 15) + 10); }, rp = (t, a, b) => s5((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, soft = (x) => { x = Math.min(1, Math.max(0, x)); return x < .5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x); };
+async function setup(o) {
+  T = o.times; END = o.end; R = Plan.load(o.route); LINE = o.line; OUT = o.outline;
+  for (let n = 33; n >= 6; n--) { PL[n] = Plan.farthest(R, n, 6, 4, (s) => s.beds >= 5); }
+  SHOT = new Image(); SHOT.src = o.shot; await SHOT.decode(); await Promise.all([document.fonts.load('700 60px O'), document.fonts.load('400 60px O')]);
+}
+const my = (la) => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * 180 / Math.PI;
+function text(s, x, y, z, o = {}) { q.font = `${o.r ? 400 : 700} ${z}px O`; q.fillStyle = o.c || INK; q.textAlign = o.a || 'left'; q.textBaseline = 'alphabetic'; q.fillText(s, x, y); }
+/* how many days, not whole while it moves: 33 -> 9 in the first sentence, 9 -> 6 in the third */
+const daysAt = (t) => 33 - 24 * soft((t - .35) / (T[1][0] - .65)) - 3 * soft((t - T[2][0] - .1) / 1.5);
+const kmAt = (n) => { const a = Math.floor(n), k = n - a, A = R.S[PL[a][0]].left, B = R.S[PL[Math.min(33, a + 1)][0]].left; return mix(A, B, k); };
+const pos = (left) => { const km = R.tot - left; let a = 0, b = LINE.length - 1; while (b - a > 1) { const m = (a + b) >> 1; LINE[m][2] <= km ? a = m : b = m; } const k = (km - LINE[a][2]) / Math.max(1e-6, LINE[b][2] - LINE[a][2]); return [mix(LINE[a][0], LINE[b][0], k), mix(LINE[a][1], LINE[b][1], k)]; };
+/* the start, without a jump: the mean of where it is in the third of a second around */
+const leftAt = (t) => { let s = 0; for (let i = -6; i <= 6; i++) { s += kmAt(daysAt(t + i * .035)); } return s / 13; };
+function map(t) {
+  const u = rp(t, .4, T[1][0] + .8), v = rp(t, T[2][0], T[2][0] + 1.9), cx = mix(mix(-4.75, -7.35, u), -7.75, v), cy = mix(mix(42.05, 42.6, u), 42.76, v), w = mix(mix(9.9, 4.3, u), 3.0, v), k = W / w, X = (lo) => W / 2 + (lo - cx) * k, Y = (la) => 1210 - (my(la) - my(cy)) * k;
+  q.save(); q.beginPath(); q.rect(0, 700, W, H - 700); q.clip(); q.fillStyle = SAND; q.fillRect(0, 700, W, H);
+  for (const n of ['France', 'Portugal', 'Spain']) { q.beginPath(); OUT[n].forEach((r) => { r.forEach(([a, b], i) => (i ? q.lineTo(X(a), Y(b)) : q.moveTo(X(a), Y(b)))); q.closePath(); }); q.fillStyle = n === 'Spain' ? LAND : '#d9bd82'; q.fill(); q.strokeStyle = EDGE; q.lineWidth = 3; q.stroke(); }
+  const left = leftAt(t), km = R.tot - left; q.lineJoin = q.lineCap = 'round'; q.beginPath(); LINE.forEach(([a, b], i) => (i ? q.lineTo(X(a), Y(b)) : q.moveTo(X(a), Y(b)))); q.strokeStyle = TAN; q.lineWidth = 10; q.stroke();
+  const p = pos(left); q.beginPath(); q.moveTo(X(p[0]), Y(p[1])); LINE.forEach(([a, b, d]) => { if (d > km) { q.lineTo(X(a), Y(b)); } }); q.strokeStyle = RED; q.lineWidth = 14; q.stroke();
+  // the nights of the plan, once the days have stopped
+  for (const [n, a, b] of [[9, T[1][0] + .3, T[2][0] - .1], [6, T[2][0] + 1.7, 99]]) { PL[n].slice(1, -1).forEach((i, j) => { const o = rp(t, a + j * .07, a + j * .07 + .35) * (1 - rp(t, b, b + .25)); if (o > 0) { const m = pos(R.S[i].left); q.globalAlpha = o; q.beginPath(); q.arc(X(m[0]), Y(m[1]), 13, 0, 7); q.fillStyle = LAND; q.fill(); q.lineWidth = 6; q.strokeStyle = INK; q.stroke(); q.globalAlpha = 1; } }); }
+  const e = LINE[LINE.length - 1], ex = X(e[0]), ey = Y(e[1]); q.beginPath(); q.arc(ex, ey, 20, 0, 7); q.fillStyle = INK; q.fill(); text('Santiago', Math.max(60, ex - 20), ey - 44, 54);
+  const x = X(p[0]), y = Y(p[1]); q.beginPath(); q.arc(x, y, 34, 0, 7); q.fillStyle = RED; q.fill(); q.lineWidth = 7; q.strokeStyle = INK; q.stroke();
+  const g = q.createLinearGradient(0, 700, 0, 860); g.addColorStop(0, SAND); g.addColorStop(1, '#e4c98f00'); q.fillStyle = g; q.fillRect(0, 700, W, 160); q.restore();
+}
+function head(t) {
+  q.fillStyle = SAND; q.fillRect(0, 0, W, 712); text('Camino de Santiago', 80, 226, 76); const n = Math.round(daysAt(t)), y = 262;
+  const going = t > .45 && t < T[1][0] - .4 && daysAt(t) > 9.05 || t > T[2][0] + .15 && t < T[2][0] + 1.6 && daysAt(t) > 6.05;
+  for (const [x, s] of [[80, 0], [850, 1]]) { q.lineWidth = 6; q.strokeStyle = INK; if (!s && going) { q.fillStyle = TAN; q.fillRect(x, y, 150, 150); } q.strokeRect(x, y, 150, 150); q.beginPath(); q.moveTo(x + 40, y + 75); q.lineTo(x + 110, y + 75); if (s) { q.moveTo(x + 75, y + 40); q.lineTo(x + 75, y + 110); } q.lineWidth = 8; q.stroke(); }
+  text(`${n} días`, 540, y + 122, 146, { a: 'center' }); text('andando seis horas al día', 540, y + 212, 52, { a: 'center', r: 1 });
+  const a = rp(t, T[1][0] - .25, T[1][0] + .15) * (1 - rp(t, T[2][0] - .05, T[2][0] + .25)), b = rp(t, T[2][1] - 1.4, T[2][1] - 1.0);
+  for (const [o, s] of [[a, 'Vega de Valcarce'], [b, 'Sarria']]) { if (o > 0) { q.globalAlpha = o; q.fillStyle = INK; q.fillRect(0, 520, W, 168); q.font = '400 58px O'; const w1 = q.measureText('Sales de ').width; q.font = '700 84px O'; const w2 = q.measureText(s).width, x0 = (W - w1 - w2) / 2; text('Sales de ', x0, 634, 58, { c: LAND, r: 1 }); text(s, x0 + w1, 634, 84, { c: LAND }); q.globalAlpha = 1; } }
+}
+function page(t) {   // the page itself, going down under its address
+  q.fillStyle = SAND; q.fillRect(0, 0, W, H);
+  const a = T[3][0] + .3, b = END - 3.7, k = W / SHOT.width, y = mix(0, SHOT.height * k - H + 250, soft((t - a) / (b + .5 - a)) * .98); q.drawImage(SHOT, 0, 250 - y, W, SHOT.height * k); q.fillStyle = INK; q.fillRect(0, 0, W, 250); text('cesio.es/etapas', 540, 196, 92, { a: 'center', c: LAND });
+}
+function last() {
+  q.fillStyle = SAND; q.fillRect(0, 0, W, H); text('Pon tus días', 540, 700, 120, { a: 'center' }); text('y mira dónde dormir', 540, 800, 74, { a: 'center', r: 1 }); text('cada noche', 540, 886, 74, { a: 'center', r: 1 });
+  q.fillStyle = INK; q.fillRect(0, 990, W, 210); text('cesio.es/etapas', 540, 1132, 122, { a: 'center', c: LAND }); text('Es gratis y sin registro', 540, 1300, 58, { a: 'center', r: 1 });
+  q.fillStyle = INK; q.beginPath(); q.moveTo(0, H); const z = R.z, N = R.n, i0 = N - 1660, g = (i) => H - 60 - (z[i] - 200) * .22; for (let i = i0; i < N; i += 4) { q.lineTo((i - i0) / (N - i0) * W, g(i)); } q.lineTo(W, H); q.fill(); q.beginPath(); for (let i = i0; i < N; i += 4) { q.lineTo((i - i0) / (N - i0) * W, g(i)); } q.strokeStyle = RED; q.lineWidth = 9; q.stroke();
+}
+function draw(t) {   // each picture comes up from below over the one before, like a sheet
+  const a = T[3][0] - .5, b = END - 3.9, D = .7; q.setTransform(1, 0, 0, 1, 0, 0);
+  const sheet = (k, f) => { q.save(); q.translate(0, H * (1 - k)); q.beginPath(); q.rect(0, 0, W, H); q.clip(); f(); q.restore(); if (k < 1) { q.fillStyle = INK; q.fillRect(0, H * (1 - k) - 6, W, 6); } };
+  if (t < a + D) { map(t); head(t); text('Camino: IGN y FEAACS, CC BY 4.0 ign.es', 80, 1560, 30, { r: 1, c: '#4b3d25' }); }
+  if (t > a && t < b + D) { sheet(rp(t, a, a + D), () => page(t)); }
+  if (t > b) { sheet(rp(t, b, b + D), last); }
+}
+</script>
