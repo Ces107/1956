@@ -18,8 +18,9 @@
 
   // ---------- where: x and y from 0 to 1 over the whole world, z as in any map (256 points at 0)
   const X = lon => (lon + 180) / 360, Y = lat => .5 - Math.log(Math.tan((90 + lat) * Math.PI / 360)) / 2 / Math.PI, LON = x => x * 360 - 180, LAT = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI;
+  const H1 = document.querySelector('h1').textContent, LINE = $('told').textContent, told = s => { $('told').textContent = s; };
   let town = P0, cx = X(P0[2]), cy = Y(P0[3]), z = 16, bar = 0, vw = 1, vh = 1, dpr = 1, ring = null, title = P0[1], where = P0[5], moved = false, anim = 0, opened = false, gone = false;
-  const metre = lat => 256 / 40075016.7 / Math.cos(lat * Math.PI / 180), across = (m, lat) => Math.log2(Math.max(Math.min(vw, vh * 1.35), 260) / m / metre(lat)), ZMIN = 12.5, ZMAX = 20;
+  const metre = lat => 256 / 40075016.7 / Math.cos(lat * Math.PI / 180), across = (m, lat) => Math.log2(Math.max(Math.min(vw, vh * 1.35), 260) / m / metre(lat)), ZMIN = 12.5, ZMAX = 19.5;
 
   // ---------- the two photographs. The old one in squares of 512, that of today in squares of 256
   const WMS = 'https://www.ign.es/wms/pnoa-historico?service=WMS&request=GetMap&version=1.3.0&layers=AMS_1956-1957&styles=&crs=EPSG:3857&format=image/jpeg&width=512&height=512&bbox=', H = 20037508.342789244;
@@ -105,7 +106,7 @@
   }
   const label = () => { $('name').replaceChildren(el('b', { textContent: title }), where && el('span', { textContent: where })); };
   function go(n, lat, lon, zz, sub, isRing, push) {
-    cancelAnimationFrame(anim); const x = X(lon), y = Y(lat), dist = Math.hypot(x - cx, y - cy) * 256 * 2 ** z; title = n; where = sub; ring = isRing ? [x, y] : null; label(); home = [x, y, isRing ? 350 : 2500]; zz = lim(zz, ZMIN, ZMAX);
+    cancelAnimationFrame(anim); const x = X(lon), y = Y(lat), dist = Math.hypot(x - cx, y - cy) * 256 * 2 ** z; if (push) { told(LINE); document.querySelector('h1').textContent = town[0] === P0[0] ? H1 : 'Tu calle hace 70 años'; } title = n; where = sub; ring = isRing ? [x, y] : null; label(); home = [x, y, isRing ? 350 : 2500]; zz = lim(zz, ZMIN, ZMAX);
     const end = () => { if (push) { history.pushState(null, '', ROOT + (town[0] ? town[4] + '/' : '') + mark()); } document.title = `${n}, en 1956-57 y hoy`; };
     if (!push || CALM || dist > 3000) { cx = x; cy = y; z = zz; draw(); end(); return; } const a = [cx, cy, z], t0 = performance.now(), step = t => { const k = Math.min(1, Math.max(0, t - t0) / 700), e = 1 - (1 - k) ** 3; cx = a[0] + (x - a[0]) * e; cy = a[1] + (y - a[1]) * e; z = a[2] + (zz - a[2]) * e; draw(); if (k < 1) { anim = requestAnimationFrame(step); } else { end(); } }; anim = requestAnimationFrame(step);
   }
@@ -115,7 +116,7 @@
   async function ask(what, p) { const c = new AbortController(), k = setTimeout(() => c.abort(), 8000); try { const r = await fetch(GEO + what + '?' + new URLSearchParams(p), { signal: c.signal }); if (!r.ok) { throw new Error(what + ' ' + r.status); } const t = await r.text(); return t ? JSON.parse(t) : null; } finally { clearTimeout(k); } }
   let list = null; const lib = () => window.TownData ? Promise.resolve() : new Promise((ok, no) => { const s = el('script', { src: ROOT.replace(/1956\/$/, '') + 'pueblos/data.js' }); s.onload = ok; s.onerror = () => { s.remove(); no(new Error('data.js')); }; document.head.append(s); });
   const names = () => { if (!list) { list = lib().then(() => TownData.list()); list.catch(() => { list = null; }); } return list; };
-  const wide = n => lim(Math.sqrt(n || 400) * 26, 480, 1700), row = t => [t.id, t.name.split('|')[0], t.lon, t.lat, t.slug, t.prov, Math.round(wide(t.n))];
+  const wide = n => lim(Math.sqrt(n || 400) * 21, 440, 1500), row = t => [t.id, t.name.split('|')[0], t.lon, t.lat, t.slug, t.prov, Math.round(wide(t.n))];
   const flat = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), SMALL = /^(de|del|la|las|el|los|y|e|i|a|da|do|das|dos|d|l|les|els|dels|en|al)$/;
   const caps = s => s.toLowerCase().split(' ').map((w, i) => i && SMALL.test(w) ? w : w.replace(/(^|[-'’(/])(\p{L})/gu, (a, b, c) => b + c.toUpperCase())).join(' ');
   const street = (x, t) => { const head = x.address.replace(/\s*,.*/, '').replace(/\s*\(.*?\)/, ''), full = x.tip_via && !flat(head).startsWith(flat(x.tip_via)) ? x.tip_via + ' ' + head : head; return clean(caps(full) + (x.portalNumber && !/\d$/.test(full) ? ' ' + x.portalNumber : '') + (x.poblacion && !flat(t[1]).includes(flat(x.poblacion)) && flat(x.poblacion) !== flat(x.muni) ? ', ' + x.poblacion : '')); };
@@ -127,14 +128,14 @@
   function pick(t) { done(); const council = t.of ? byId.get(t.of) : t; if (!council) { return; } town = row(council); hint(); go(t.name.split('|')[0], t.lat, t.lon, across(t.of ? lim(wide(t.n), 420, 900) : town[6], t.lat), t.of ? `${council.name}, ${council.prov}` : t.prov, false, true); if (t.of) { ring = null; } }
   async function pickStreet(x, t) {
     let at = x; done(); if (!x.lat) { try { at = await ask('find', { q: x.address, id: x.id, type: x.type }); at = Array.isArray(at) ? at[0] : at; } catch (e) { at = null; } if (!at || !at.lat) { show([note('No llega el sitio de esa calle. Prueba otra vez.')]); return; } }
-    town = t; hint(); const s = street(x, t); go(s, at.lat, at.lng, across(x.portalNumber ? 210 : 320, at.lat), t[1], true, true);
+    town = t; hint(); const s = street(x, t); go(s, at.lat, at.lng, across(x.portalNumber ? 380 : 460, at.lat), t[1], true, true);
   }
   let byId = new Map();
   async function look() {
     const q = IN.value.trim(), me = ++n; clearTimeout(wait); if (q.length < 2) { show([]); return; } let all, L = [];
     try { all = await names(); if (!byId.size) { byId = new Map(all.map(t => [t.id, t])); } L = await TownData.find(q); } catch (e) { if (me === n) { show([note('No llega la lista de pueblos. Comprueba la conexión y vuelve a escribir.')]); } return; } if (me !== n) { return; }
     const via = /^(c|cl|calle|av|avda|avenida|pza|plaza|plza|paseo|po|camino|cami|carrer|carretera|ctra|rua|kalea|travesia|ronda|callejon|barrio|urbanizacion|placa|passeig|praza)\b/.test(flat(q)) || /\d/.test(q), exact = L.some(t => !t.near), towns = (via ? L.filter(t => !t.near && flat(t.name).startsWith(flat(q))) : L).slice(0, town[0] ? 3 : 6);
-    const tl = towns.map(t => { const c = t.of ? t.of.slice(0, 2) : t.id.slice(0, 2), sub = t.of ? `${t.ofName}, ${t.prov}` : t.prov; return NONE.includes(c) ? line(t.name, `${sub}. El vuelo de 1956-57 no pasó por aquí`, () => { }) : line(t.name, sub, () => pick(t)); }); if (tl.length || !(via || town[0])) { show(tl.length ? tl : [note('No encontramos ese pueblo.')]); }
+    const tl = towns.map(t => { const c = t.of ? t.of.slice(0, 2) : t.id.slice(0, 2), sub = t.of ? `${t.ofName}, ${t.prov}` : t.prov; return NONE.includes(c) ? line(t.name, `${sub}. No hay foto de 1956-57`, () => { }) : line(t.name, sub, () => pick(t)); }); if (tl.length || !(via || town[0])) { show(tl.length ? tl : [note('No encontramos ese pueblo.')]); }
     const [st, inTown] = q.split(/,(.*)/); if (!(town[0] || via || !exact) || q.replace(/[^\p{L}]/gu, '').length < 3) { return; } if (!tl.length) { show([note('Buscando la calle…')]); }
     wait = setTimeout(async () => {
       let R = [], dead = false, T1 = town; if (inTown && inTown.trim().length > 2) { const f = (await TownData.find(inTown.trim()))[0]; const c = f && byId.get(f.of || f.id); if (c) { T1 = row(c); } }
@@ -160,7 +161,7 @@
     k.fillStyle = '#efe9dc'; k.fillRect(0, h, 1080, 8); const name = ring || where.startsWith('Cerca') || !where ? (ring ? `${title}, ${where}` : title) : title; let size = 66; do { k.font = `800 ${size}px ${F1}`; size -= 3; } while (k.measureText(name).width > 1016 && size > 30); k.fillText(name, 32, 1194, 1016);
     k.fillStyle = '#ff5a3c'; k.font = `700 44px ${F1}`; k.fillText('cesio.es/1956', 32, 1262); k.fillStyle = '#b9b1a1'; k.font = `400 24px ${F1}`; k.fillText('Obra derivada de AMS 1956-1957 y PNOA, CC BY 4.0 scne.es', 32, 1318); return c;
   }
-  const file = () => new Promise(ok => { try { picture().toBlob(b => ok(b && new File([b], '1956-57-y-hoy.jpg', { type: 'image/jpeg' })), 'image/jpeg', .86); } catch (e) { ok(null); } }), told = s => { $('told').textContent = s; };
+  const file = () => new Promise(ok => { try { picture().toBlob(b => ok(b && new File([b], '1956-57-y-hoy.jpg', { type: 'image/jpeg' })), 'image/jpeg', .86); } catch (e) { ok(null); } });
   $('send').onclick = async () => {
     const f = await file(), name = ring ? `${title}, ${where}` : title === 'Este lugar' ? 'Mira este sitio' : title, text = `${name}: en 1956-57 y hoy, desde el aire.\n${link()}`, iphone = /iPhone|iPad|iPod/.test(navigator.userAgent), both = f && navigator.canShare && navigator.canShare({ files: [f] });
     if (navigator.share && (iphone || matchMedia('(pointer:coarse)').matches)) { try { await navigator.share(both ? { files: [f], text } : { text }); tell('share'); told('Enviado.'); } catch (e) { if (e.name !== 'AbortError') { away(f, text); } } } else { away(f, text); }
