@@ -31,19 +31,20 @@
   const T = new Map(); let turn = 0; const probe = el('canvas', { width: 8, height: 8 }).getContext('2d', { willReadFrequently: true });
   const blank = im => { probe.drawImage(im, 0, 0, 8, 8); const d = probe.getImageData(0, 0, 8, 8).data; for (let i = 0; i < 256; i += 4) { if (d[i] < 253) { return false; } } return true; };
   function load(k, t) {
-    const im = new Image(), end = ok => { clearTimeout(clock); im.onload = im.onerror = null; if (ok) { t.im = im; t.none = t.a === 0 && blank(im); t.state = 2; } else { im.src = ''; t.fails++; t.state = 3; if (t.fails < 3) { setTimeout(() => { if (T.get(k) === t && t.state === 3) { load(k, t); } }, 1500 * 2 ** t.fails + Math.random() * 800); } } draw(); };
-    const clock = setTimeout(() => end(false), 15000); t.state = 1; t.since = t.since || performance.now(); im.crossOrigin = 'anonymous'; im.onload = () => end(true); im.onerror = () => end(false); im.src = LAYERS[t.a].url(t.l, t.x, t.y);
+    const im = new Image(), end = ok => { clearTimeout(clock); im.onload = im.onerror = null; if (T.get(k) !== t) { im.src = ''; return; } if (ok) { t.im = im; t.none = t.a === 0 && blank(im); t.state = 2; } else { im.src = ''; t.fails++; t.state = 3; if (t.fails < 3) { setTimeout(() => { if (T.get(k) === t && t.state === 3) { load(k, t); } }, 1500 * 2 ** t.fails + Math.random() * 800); } } draw(); };
+    const clock = setTimeout(() => end(false), 15000); t.stop = () => end(false); t.state = 1; t.since = t.since || performance.now(); im.crossOrigin = 'anonymous'; im.onload = () => end(true); im.onerror = () => end(false); im.src = LAYERS[t.a].url(t.l, t.x, t.y);
   }
   // paints one photograph; ask = also asks for what is missing. Answers how much of what is seen is there: { all, got, none, bad }
   function paint(c, a, w, h, vx, vy, vz, scale, ask) {
-    const L = LAYERS[a], l = lim(Math.round(vz + Math.log2(scale) - .15), 10, L.top), k = 256 * 2 ** vz, n = 256 * 2 ** l / L.s, side = k / n, x0 = vx * k - w / 2, y0 = vy * k - h / 2, out = { all: 0, got: 0, none: 0, bad: 0, since: 0 };
+    const L = LAYERS[a], l = lim(Math.round(vz + Math.log2(scale) - .15), 10, L.top), k = 256 * 2 ** vz, n = 256 * 2 ** l / L.s, side = k / n, x0 = vx * k - w / 2, y0 = vy * k - h / 2, out = { all: 0, got: 0, none: 0, bad: 0, since: 0, soft: 0 };
+    const want = (l, x, y) => { const key = `${a}/${l}/${x}/${y}`; let t = T.get(key); if (!t && ask) { t = { a, l, x, y, state: 0, fails: 0 }; T.set(key, t); load(key, t); } if (t) { t.used = turn; } return t; };
     for (let y = Math.floor(y0 / side); y * side < y0 + h; y++) {
       for (let x = Math.floor(x0 / side); x * side < x0 + w; x++) {
-        const key = `${a}/${l}/${x}/${y}`; let t = T.get(key); if (!t && ask) { t = { a, l, x, y, state: 0, fails: 0 }; T.set(key, t); load(key, t); } if (t) { t.used = turn; } out.all++;
+        if (l > 13) { want(l - 3, x >> 3, y >> 3); } const t = want(l, x, y); out.all++;   // the coarse one covers sixty-four: moving fast shows it, never a hole
         const px = Math.round(x * side - x0), py = Math.round(y * side - y0), pw = Math.round((x + 1) * side - x0) - px, ph = Math.round((y + 1) * side - y0) - py;
         if (t && t.state === 2) { out.got++; if (t.none) { out.none++; } else { c.drawImage(t.im, px, py, pw, ph); } continue; }
         if (t && t.state === 3 && t.fails > 2) { out.bad++; } if (t && t.since) { out.since = Math.max(out.since, performance.now() - t.since); }
-        for (let u = 1; u < 6; u++) { const f = 2 ** u, q = T.get(`${a}/${l - u}/${Math.floor(x / f)}/${Math.floor(y / f)}`); if (q && q.state === 2 && !q.none) { q.used = turn; const s = L.s / f; c.drawImage(q.im, (x - Math.floor(x / f) * f) * s, (y - Math.floor(y / f) * f) * s, s, s, px, py, pw, ph); break; } }   // meanwhile, a coarser one
+        for (let u = 1; u < 6; u++) { const f = 2 ** u, q = T.get(`${a}/${l - u}/${Math.floor(x / f)}/${Math.floor(y / f)}`); if (q && q.state === 2 && !q.none) { q.used = turn; const s = L.s / f; c.drawImage(q.im, (x - Math.floor(x / f) * f) * s, (y - Math.floor(y / f) * f) * s, s, s, px, py, pw, ph); out.soft++; break; } }   // meanwhile, a coarser one
       }
     }
     return out;
@@ -59,7 +60,8 @@
     g.save(); g.beginPath(); g.rect(0, 0, at, vh); g.clip(); const a = paint(g, 0, vw, vh, cx, cy, z, dpr, true); g.restore();
     if (ring) { const [x, y] = spot(vw, vh, cx, cy, z); if (x > -60 && y > -60 && x < vw + 60 && y < vh + 60) { pencil(g, x, y, 23); } }
     B.style.transform = `translateX(${at}px)`; B.setAttribute('aria-valuenow', Math.round(bar * 100)); $('then').style.opacity = at > $('then').offsetWidth + 6 ? 1 : 0; $('now').style.opacity = vw - at > $('now').offsetWidth + 6 ? 1 : 0;
-    tellState(a, b); if (T.size > 420) { for (const [k, t] of [...T].sort((p, q) => (p[1].used || 0) - (q[1].used || 0)).slice(0, 140)) { if (t.used !== turn && t.state !== 1) { T.delete(k); } } }
+    tellState(a, b); for (const [k, t] of T) { if (t.state === 1 && t.used < turn - 12) { T.delete(k); t.stop(); } }   // what was only passed by is no longer asked for
+    if (T.size > 420) { for (const [k, t] of [...T].sort((p, q) => (p[1].used || 0) - (q[1].used || 0)).slice(0, 140)) { if (t.used !== turn && t.state !== 1) { T.delete(k); } } }
   }
 
   // ---------- one honest sentence when a photograph is late, is not there or does not exist
@@ -69,7 +71,7 @@
     if (none) { s = 'De este sitio no hay foto de 1956-57. La que ves es de hoy.'; }
     else if (!seen && a.bad) { s = b.got ? 'La foto de 1956-57 no llega: el Instituto Geográfico no responde. La que ves es de hoy.' : 'El Instituto Geográfico no responde, y las dos fotos son suyas. Prueba dentro de un rato.'; }
     else if (!b.got && b.bad) { s = 'La foto de hoy no llega: el Instituto Geográfico no responde.'; }
-    else if (!enough && a.since > 2500) { s = 'La foto de 1956-57 está tardando en llegar.'; } else if (b.got < b.all * .5 && b.since > 2500) { s = 'La foto de hoy está tardando en llegar.'; }
+    else if (!enough && a.since > (a.got + a.soft >= a.all ? 9000 : 2500)) { s = 'La foto de 1956-57 está tardando en llegar.'; } else if (b.got < b.all * .5 && b.since > (b.got + b.soft >= b.all ? 9000 : 2500)) { s = 'La foto de hoy está tardando en llegar.'; }
     if (s !== said) { said = s; S.hidden = !s; S.firstChild.textContent = s; $('retry').hidden = !/responde/.test(s); }
     clearTimeout(late); if (!s && (!enough || b.got < b.all * .5)) { late = setTimeout(draw, 2600); } gone = none; $('send').disabled = !enough || !b.got; B.hidden = none || !opened;
     if (none && bar && !moved) { bar = 0; draw(); } if (!opened && enough) { opened = true; B.hidden = false; slide(); }
@@ -102,11 +104,12 @@
   function settle() { clearTimeout(calm); calm = setTimeout(() => { history.replaceState(null, '', ROOT + (town[0] ? town[4] + '/' : '') + mark()); naming(); }, 500); }
   async function naming() {   // the street nearest to the middle, asked only after going far from the place that was chosen
     if (!far()) { return; } const lat = LAT(cy), lon = LON(cx), me = home = [cx, cy, 350]; ring = null; title = 'Este lugar'; where = ''; label();
-    try { const a = await ask('reverseGeocode', { lon: lon.toFixed(6), lat: lat.toFixed(6) }), t = a && a.muniCode && (await names()).find(x => x.id === a.muniCode); if (me !== home || !t || Math.hypot((a.lng - lon) * Math.cos(lat * Math.PI / 180), a.lat - lat) * 111320 > 1500) { return; } if (t.id !== town[0]) { town = row(t); hint(); } title = town[1]; where = 'Cerca de ' + street(a, town); label(); history.replaceState(null, '', ROOT + town[4] + '/' + mark()); } catch (e) { /* it stays without a name */ }
+    try { const a = await ask('reverseGeocode', { lon: lon.toFixed(6), lat: lat.toFixed(6) }), t = a && a.muniCode && (await names()).find(x => x.id === a.muniCode); if (me !== home || !t || Math.hypot((a.lng - lon) * Math.cos(lat * Math.PI / 180), a.lat - lat) * 111320 > 1500) { return; } if (t.id !== town[0]) { town = row(t); hint(); head(); } title = town[1]; where = 'Cerca de ' + street(a, town); label(); history.replaceState(null, '', ROOT + town[4] + '/' + mark()); } catch (e) { /* it stays without a name */ }
   }
+  const head = () => { document.querySelector('h1').textContent = town[0] === P0[0] ? H1 : 'Tu calle hace 70 años'; };
   const label = () => { $('name').replaceChildren(el('b', { textContent: title }), where && el('span', { textContent: where })); };
   function go(n, lat, lon, zz, sub, isRing, push) {
-    cancelAnimationFrame(anim); const x = X(lon), y = Y(lat), dist = Math.hypot(x - cx, y - cy) * 256 * 2 ** z; if (push) { told(LINE); document.querySelector('h1').textContent = town[0] === P0[0] ? H1 : 'Tu calle hace 70 años'; } title = n; where = sub; ring = isRing ? [x, y] : null; label(); home = [x, y, isRing ? 350 : 2500]; zz = lim(zz, ZMIN, ZMAX);
+    cancelAnimationFrame(anim); const x = X(lon), y = Y(lat), dist = Math.hypot(x - cx, y - cy) * 256 * 2 ** z; if (push) { told(LINE); head(); } title = n; where = sub; ring = isRing ? [x, y] : null; label(); home = [x, y, isRing ? 350 : 2500]; zz = lim(zz, ZMIN, ZMAX);
     const end = () => { if (push) { history.pushState(null, '', ROOT + (town[0] ? town[4] + '/' : '') + mark()); } document.title = `${n}, en 1956-57 y hoy`; };
     if (!push || CALM || dist > 3000) { cx = x; cy = y; z = zz; draw(); end(); return; } const a = [cx, cy, z], t0 = performance.now(), step = t => { const k = Math.min(1, Math.max(0, t - t0) / 700), e = 1 - (1 - k) ** 3; cx = a[0] + (x - a[0]) * e; cy = a[1] + (y - a[1]) * e; z = a[2] + (zz - a[2]) * e; draw(); if (k < 1) { anim = requestAnimationFrame(step); } else { end(); } }; anim = requestAnimationFrame(step);
   }
