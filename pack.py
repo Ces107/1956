@@ -94,7 +94,7 @@ def write(path, pid, name, cx, cy, r, sel, more=True, places=()):
         head['streets'] = joined([(rn[v] if len(rn[v]) <= 40 else '', WAY[str(Rr['nature'][v])], x) for v, x in zip(i, rg)], cl, 1.2, 40)
         W = [x for x in m(Wp['g'][wpt.query(circle, 'intersects')])]; i = [v for v in wlt.query(circle, 'intersects') if str(Wl['persistance'][v]) == 'Permanent']; W += [shapely.buffer(shapely.simplify(x, 1.5), 1.8, quad_segs=1, cap_style='flat', join_style='mitre', mitre_limit=2.) for x in (m(Wl['g'][i]) if len(i) else [])]
         head['water'] = [['', np.rint(shapely.get_coordinates(shapely.get_exterior_ring(q))).astype(int).ravel().tolist()] for q in sorted((q for q in shapely.get_parts(shapely.simplify(shapely.intersection(shapely.union_all(np.array([shapely.make_valid(x) for x in W], object), grid_size=.05), cl), 1.5)) if q.geom_type == 'Polygon' and q.area > 250), key=lambda q: -q.area)] if W else []
-        mon = {}; marks = [['v', nm, round((x - cx) * 1.), round((y - cy) * 1.), k_] for nm, x, y, k_ in places]; tr = shapely.STRtree(g); seen = set()
+        mon = {}; marks = [['v', nm, round(w.x), round(w.y), k_] for nm, x, y, k_ in places for w in [m(shapely.points(x, y))]]; tr = shapely.STRtree(g); seen = set()
         for v in it.query(circle, 'intersects'):
             kd = KIND.get(str(I['nature'][v])); nm = txt(I['toponyme'][v:v + 1])[0]
             if not kd or not nm and kd != 'a' or (kd, nm) in seen: continue
