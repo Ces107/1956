@@ -31,7 +31,7 @@ def voice():
     del K
     if "hear" in sys.argv:
         from faster_whisper import WhisperModel; m=WhisperModel("small",device="cpu",compute_type="int8")
-        for s,(x,sp,f) in zip(SAY,X): print(s,"|",sp,"| heard:"," ".join(q.text.strip() for q in m.transcribe(f,language="es",beam_size=5)[0]),flush=True)
+        for s,(x,sp,f) in zip(SAY,X): print(s,"|",sp,"| heard:"," ".join(q.text.strip() for q in m.transcribe(sg.resample_poly(x,1,3).astype(np.float32),language="es",beam_size=5)[0]),flush=True)
     t=0; T=[]
     for (x,sp,f),g in zip(X,GAP): t+=g; T.append([round(t,3),round(t+len(x)/R,3)]); t=T[-1][1]
     json.dump(T,open("work/times.json","w")); T,cut=plan(); n=int(cut[5]*R); v=np.zeros(n); y=np.zeros(n)
