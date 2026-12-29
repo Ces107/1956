@@ -17,7 +17,7 @@ jobs:
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -f $f ] || curl -sSLO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
       - run: |
           set -o pipefail; export MODELS=$PWD/models
-          (python film.py voice hear && python film.py still && python film.py film && ffmpeg -hide_banner -nostats -i 1956.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:") 2>&1 | tee log.txt
+          (python film.py voice hear && python film.py still && python film.py film && ffmpeg -hide_banner -nostats -i 1956.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | tail -12) 2>&1 | tee log.txt
       - if: always()
         run: mkdir -p o && cp -r log.txt frames.jpg cover.jpg 1956.mp4 work/times.json o/ 2>/dev/null || true
       - if: always()

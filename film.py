@@ -10,13 +10,14 @@ GAP=[.12,.35,1.0,1.0,1.0,1.05]   # silence before each sentence
 def plan():
     T=json.load(open("work/times.json")); cut=[0.]+[T[i][0]-.55 for i in (2,3,4,5)]+[T[5][1]+2.3]   # the shots: a place enters half a second before its sentence
     return T,cut
+FAR=.84
 def bar(t,T,cut):
-    """where the bar is: today, then it slides to the right over the old photograph while the sentence is said, stays, and goes back"""
+    """where the bar is: it slides to the right and uncovers the old photograph while the sentence is said, stays, and on its way back uncovers the next place, today"""
     k=max(i for i in range(5) if t>=cut[i]) if t<cut[5] else 4
     if k==0:
-        a=T[1][0]; return .5-.10*math.sin(math.pi*rp(t,.5,a-.1))+(.93-.5)*rp(t,a-.15,a+1.25)-(.93-.10)*rp(t,cut[1]-.95,cut[1]+.05)
-    if k==4: return .93
-    a=cut[k]+.45; return .10+(.93-.10)*rp(t,a,a+1.35)-(.93-.10)*(rp(t,cut[k+1]-.95,cut[k+1]+.05) if k<3 else 0)
+        a=T[1][0]; return .5-.10*math.sin(math.pi*rp(t,.5,a-.1))+(FAR-.5)*rp(t,a-.15,a+1.25)-(FAR+.08)*rp(t,cut[1]-1.05,cut[1])
+    if k==4: return FAR
+    a=cut[k]+.45; return -.08+(FAR+.08)*rp(t,a-.1,a+1.35)-(FAR+.08)*(rp(t,cut[k+1]-1.05,cut[k+1]) if k<3 else 0)
 M=os.environ.get("MODELS",os.path.expanduser("~/.calma-video/models")); PH={}
 def lufs(x): import pyloudnorm; return pyloudnorm.Meter(48000).integrated_loudness(x)
 def limit(x,top):
@@ -57,13 +58,17 @@ def scene():
     THEN,NOW=tag("1956-57",62),tag("Hoy",62); NM={k:tag(v,66,PAPER,FILM,30,20) for k,v in NAME.items()}; CR=tag("Fotos: AMS 1956-1957 y PNOA, CC BY 4.0 scne.es",25,PAPER,FILM,12,8,w=450,d=88); Q1,Q2=tag("¿Qué había en tu calle",88,FILM,PAPER,30,20),tag("hace 70 años?",88,FILM,PAPER,30,20)
     q=4; h=Image.new("RGBA",(150*q,150*q)); d=ImageDraw.Draw(h); d.ellipse((8*q,8*q,142*q,142*q),fill=PAPER+(255,)); [d.line([(75*q+s*a*q,b*q) for a,b in((16,55),(36,75),(16,95))],fill=FILM+(255,),width=9*q,joint="curve") for s in(-1,1)]; KNOB=np.asarray(h.resize((150,150),Image.LANCZOS)).astype(np.float32)
     CAM={"benidorm":(1.0,1.07,.5,.62),"pilar":(1.0,1.06,.5,.5),"barajas":(1.0,1.08,.52,.55),"riano":(1.0,1.16,.5,.47)}
+    def cam(k,t):   # comes nearer, slowly
+        i=PL[1:5].index(k); a=cut[i]-1.1; b=cut[i+1]+.4; u=min(1,max(0,(t-a)/(b-a))); u=u*u*(3-2*u)*.5+u*.5; z0,z1,fx,fy=CAM[k]; z=z0*(z1/z0)**u; iw,ih=1188,2112; s=W/iw*z*1.02; cx=iw*(.5+(fx-.5)*(1-1/z)); cy=ih*(.5+(fy-.5)*(1-1/z)); return np.float32([[s,0,W/2-cx*s],[0,s,H/2-cy*s]])
     def shot(k,t):
-        i=PL[1:5].index(k); a=cut[i]; b=(cut[i+1] if i<3 else cut[4])+.4; u=min(1,max(0,(t-a)/(b-a))); u=u*u*(3-2*u)*.5+u*.5; z0,z1,fx,fy=CAM[k]; z=z0*(z1/z0)**u; iw,ih=1188,2112; s=W/iw*1.0*z*1.02; cx=iw*(.5+(fx-.5)*(1-1/z)); cy=ih*(.5+(fy-.5)*(1-1/z)); M=np.float32([[s,0,W/2-cx*s],[0,s,H/2-cy*s]]); x=bar(t,T,cut)*W
-        fr=cv2.warpAffine(IM[k,"now"],M,(W,H),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32); n=int(x)
+        i=PL[1:5].index(k); M=cam(k,t); x=bar(t,T,cut)*W
+        nx=i<3 and t>=cut[i+1]-1.05
+        if nx: K2=PL[1:5][i+1]; M2=cam(K2,t)
+        fr=cv2.warpAffine(IM[K2 if nx else k,"now"],M2 if nx else M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32); n=int(x)
         if n>0: o=cv2.warpAffine(IM[k,"old"],M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); fr[:,:n]=o[:,:n]
         line(fr,x); return fr
     def line(fr,x,y0=0,y1=H,ky=1230):
-        a,b=max(0,round(x-5)),min(W,round(x+5)); fr[y0:y1,max(0,a-2):b+2]*=.55; fr[y0:y1,a:b]=PAPER; put(fr,THEN,x-5-THEN.shape[1],ky-230); put(fr,NOW,x+5,ky-230); put(fr,KNOB,x-75,ky-75)
+        a,b=max(0,round(x-5)),max(0,min(W,round(x+5))); fr[y0:y1,max(0,a-2):b+2]*=.55; fr[y0:y1,a:b]=PAPER; put(fr,THEN,x-5-THEN.shape[1],ky-230,min(1,max(0,(x-5-THEN.shape[1])/60))); put(fr,NOW,x+5,ky-230); put(fr,KNOB,x-75,ky-75)
     # ---- the end: the page itself, a village being written, and the address
     ASK=font(58,650,80); WR="Mi pueblo"; e0=font(84); e1=font(140)
     def end(t):
@@ -72,10 +77,10 @@ def scene():
         b=cv2.resize(IM["benidorm","now"],(W,1920),interpolation=cv2.INTER_AREA)[900:1330]; o=cv2.resize(IM["benidorm","old"],(W,1920),interpolation=cv2.INTER_AREA)[900:1330]; x=W*(.5+.16*math.sin(2*math.pi*u/4.6)); n=int(x); fr[1120:1550]=b; fr[1120:1550,:n]=o[:,:n]; a=round(x); fr[1120:1550,a-5:a+5]=PAPER; put(fr,KNOB,x-75,1260); put(fr,CR,W-CR.shape[1],1550-CR.shape[0]); return fr
     def frame(t):
         k=max(i for i in range(5) if t>=cut[i]); f=.4; fr=end(t) if k==4 else shot(PL[1:5][k],t)
-        if k and t<cut[k]+f: m=rp(t,cut[k],cut[k]+f); fr=shot(PL[1:5][k-1],t)*(1-m)+fr*m
+        if k==4 and t<cut[k]+f: m=rp(t,cut[k],cut[k]+f); fr=shot(PL[1:5][k-1],t)*(1-m)+fr*m
         c=1-rp(t,cut[4],cut[4]+f); 
         for i in range(4):
-            a=rp(t,cut[i]+(.05 if i else -1),cut[i]+(.45 if i else -.5))*(1-rp(t,cut[i+1]-.05,cut[i+1]+.25)); 
+            a=rp(t,cut[i]-(.45 if i else 1),cut[i]-(.05 if i else .5))*(1-(rp(t,cut[i+1]-1,cut[i+1]-.6) if i<3 else rp(t,cut[4]-.05,cut[4]+.25))); 
             if i==0: a*=rp(t,T[1][0]-.35,T[1][0]+.05)
             if a>0: s=NM[PL[1:5][i]]; put(fr,s,(W-s.shape[1])/2,330,a)
         a=1-rp(t,T[1][0]-.45,T[1][0]-.1)
@@ -88,7 +93,7 @@ if __name__=="__main__":
     else:
         from PIL import Image; F,cut=scene()
         if sys.argv[1]=="still":
-            ts=[float(a) for a in sys.argv[2:]] or [0,1.5,cut[1]-1.6,cut[1]+.2,cut[1]+1.2,cut[2]-1.1,cut[2]+.9,cut[3]-1.1,cut[3]+1.,cut[4]-.5,cut[4]+.2,cut[4]+1.5]; S=Image.new("RGB",(6*330,2*582),"white")
+            ts=[float(a) for a in sys.argv[2:]] or [0,2.0,cut[1]-1.7,cut[1]-.6,cut[1]-.3,cut[1]+.2,cut[1]+1.1,cut[2]-.5,cut[3]-1.2,cut[3]+1.1,cut[4]-.3,cut[4]+1.5]; S=Image.new("RGB",(6*330,2*582),"white")
             for i,t in enumerate(ts[:12]): S.paste(Image.fromarray(F(t)).resize((324,576),Image.LANCZOS),(i%6*330,i//6*582))
             S.save("frames.jpg",quality=88); Image.fromarray(F(0)).save("cover.jpg",quality=90); print(ts,cut)
         else:
